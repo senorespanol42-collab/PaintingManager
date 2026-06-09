@@ -58,7 +58,13 @@ export async function testTelegram(creds: TelegramCredentials): Promise<{ succes
 
 function buildCaption(item: { name: string; price: number; description?: string }): string {
   const price = new Intl.NumberFormat("ru-RU", { style: "currency", currency: "RUB", maximumFractionDigits: 0 }).format(item.price);
-  let text = `<b>${item.name}</b>\n💰 ${price}`;
-  if (item.description) text += `\n\n${item.description}`;
-  return text;
+  const lines: string[] = [];
+  lines.push(`<b>${item.name}</b>`);
+  if (item.description) {
+    lines.push("");
+    lines.push(item.description);
+  }
+  lines.push("");
+  lines.push(`${price}`);
+  return lines.join("\n");
 }

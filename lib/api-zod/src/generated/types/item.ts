@@ -14,6 +14,8 @@ export interface Item {
   name: string;
   price: number;
   /** @nullable */
+  description?: string | null;
+  /** @nullable */
   gallery?: string | null;
   /** @nullable */
   imageUrl?: string | null;

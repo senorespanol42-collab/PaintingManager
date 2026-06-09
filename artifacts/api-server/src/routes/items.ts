@@ -63,6 +63,7 @@ async function formatItem(item: typeof itemsTable.$inferSelect) {
     categoryName: cat?.name ?? "",
     name: item.name,
     price: parseFloat(item.price),
+    description: item.description ?? null,
     gallery: item.gallery ?? null,
     imageUrl: item.imageUrl ?? null,
     status: item.status,
@@ -106,6 +107,7 @@ router.post("/items", async (req, res) => {
     categoryId: body.categoryId,
     name: body.name,
     price: String(body.price),
+    description: body.description,
     gallery: body.gallery,
     status: body.status,
   }).returning();
@@ -119,6 +121,7 @@ router.patch("/items/:id", async (req, res) => {
     ...(body.categoryId !== undefined ? { categoryId: body.categoryId } : {}),
     ...(body.name !== undefined ? { name: body.name } : {}),
     ...(body.price !== undefined ? { price: String(body.price) } : {}),
+    ...(body.description !== undefined ? { description: body.description } : {}),
     ...(body.gallery !== undefined ? { gallery: body.gallery } : {}),
     ...(body.status !== undefined ? { status: body.status } : {}),
   }).where(eq(itemsTable.id, id)).returning();
@@ -153,7 +156,7 @@ router.post("/items/:id/image", upload.single("image"), async (req, res) => {
 
 router.post("/items/:id/publications", async (req, res) => {
   const id = Number(req.params.id);
-  const { platforms, description } = req.body as { platforms: string[]; description?: string };
+  const { platforms } = req.body as { platforms: string[] };
 
   const [item] = await db.select().from(itemsTable).where(eq(itemsTable.id, id));
   if (!item) { res.status(404).json({ error: "Item not found" }); return; }
@@ -170,7 +173,7 @@ router.post("/items/:id/publications", async (req, res) => {
   const itemData = {
     name: item.name,
     price: parseFloat(item.price),
-    description,
+    description: item.description ?? undefined,
     imageUrl: item.imageUrl ?? undefined,
     publicBaseUrl,
   };

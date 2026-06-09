@@ -9,5 +9,4 @@
 export interface PublishInput {
   /** @minItems 1 */
   platforms: string[];
-  description?: string;
 }

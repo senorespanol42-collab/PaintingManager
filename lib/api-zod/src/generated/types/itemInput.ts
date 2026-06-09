@@ -13,6 +13,7 @@ export interface ItemInput {
   name: string;
   /** @minimum 0 */
   price: number;
+  description?: string;
   gallery?: string;
   status: ItemInputStatus;
 }

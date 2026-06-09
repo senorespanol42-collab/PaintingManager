@@ -13,6 +13,7 @@ export interface ItemUpdate {
   name?: string;
   /** @minimum 0 */
   price?: number;
+  description?: string;
   gallery?: string;
   status?: ItemUpdateStatus;
 }

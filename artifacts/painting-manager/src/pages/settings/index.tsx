@@ -32,7 +32,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { CheckCircle, XCircle, Settings, ArrowLeft, Trash2, Wifi, Eye, EyeOff, ShieldAlert } from "lucide-react";
+import { CheckCircle, XCircle, Settings, ArrowLeft, Trash2, Wifi, Eye, EyeOff, ShieldAlert, ExternalLink } from "lucide-react";
 import { Link } from "wouter";
 import { motion } from "framer-motion";
 
@@ -87,6 +87,15 @@ const PLATFORM_HINTS: Record<string, string> = {
   facebook: "Создайте приложение на developers.facebook.com и получите Page Access Token",
   avito: "Зарегистрируйтесь на api.avito.ru как разработчик и создайте клиентское приложение",
   artmajeur: "API-ключ доступен в настройках профиля на artmajeur.com",
+};
+
+const PLATFORM_PORTAL_LINKS: Record<string, { label: string; url: string }> = {
+  telegram: { label: "Открыть @BotFather", url: "https://t.me/BotFather" },
+  vk: { label: "VK для разработчиков", url: "https://dev.vk.com/ru" },
+  instagram: { label: "Meta for Developers", url: "https://developers.facebook.com/apps" },
+  facebook: { label: "Meta Developer Console", url: "https://developers.facebook.com/apps" },
+  avito: { label: "Avito API портал", url: "https://api.avito.ru" },
+  artmajeur: { label: "Настройки ArtMajeur", url: "https://www.artmajeur.com/en/profile/settings/api" },
 };
 
 export default function SettingsPage() {
@@ -231,9 +240,22 @@ export default function SettingsPage() {
           </SheetHeader>
 
           <div className="space-y-5">
-            {editPlatform && PLATFORM_HINTS[editPlatform] && (
-              <div className="bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 rounded-xl p-3 text-xs text-blue-800 dark:text-blue-300 leading-relaxed">
-                {PLATFORM_HINTS[editPlatform]}
+            {editPlatform && (PLATFORM_HINTS[editPlatform] || PLATFORM_PORTAL_LINKS[editPlatform]) && (
+              <div className="bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 rounded-xl p-3 space-y-2">
+                {PLATFORM_HINTS[editPlatform] && (
+                  <p className="text-xs text-blue-800 dark:text-blue-300 leading-relaxed">{PLATFORM_HINTS[editPlatform]}</p>
+                )}
+                {PLATFORM_PORTAL_LINKS[editPlatform] && (
+                  <a
+                    href={PLATFORM_PORTAL_LINKS[editPlatform].url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-blue-700 dark:text-blue-400 hover:underline"
+                  >
+                    <ExternalLink className="w-3 h-3" />
+                    {PLATFORM_PORTAL_LINKS[editPlatform].label}
+                  </a>
+                )}
               </div>
             )}
 

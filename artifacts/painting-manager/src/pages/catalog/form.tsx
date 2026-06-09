@@ -16,6 +16,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
+import { Textarea } from "@/components/ui/textarea";
 import { ArrowLeft, Image as ImageIcon, Upload } from "lucide-react";
 import { Link } from "wouter";
 
@@ -29,6 +30,7 @@ export default function ItemForm() {
 
   const [name, setName] = useState("");
   const [price, setPrice] = useState("");
+  const [description, setDescription] = useState("");
   const [gallery, setGallery] = useState("");
   const [categoryId, setCategoryId] = useState<string>("");
   const [status, setStatus] = useState<"for_sale" | "sold" | "finished">("for_sale");
@@ -48,6 +50,7 @@ export default function ItemForm() {
     if (item) {
       setName(item.name);
       setPrice(String(item.price));
+      setDescription(item.description ?? "");
       setGallery(item.gallery ?? "");
       setCategoryId(String(item.categoryId));
       setStatus(item.status as "for_sale" | "sold" | "finished");
@@ -82,6 +85,7 @@ export default function ItemForm() {
           data: {
             name: name.trim(),
             price: parseFloat(price) || 0,
+            description: description.trim() || undefined,
             gallery: gallery.trim() || undefined,
             categoryId: parseInt(categoryId),
             status,
@@ -93,6 +97,7 @@ export default function ItemForm() {
           data: {
             name: name.trim(),
             price: parseFloat(price) || 0,
+            description: description.trim() || undefined,
             gallery: gallery.trim() || undefined,
             categoryId: parseInt(categoryId),
             status,
@@ -181,6 +186,18 @@ export default function ItemForm() {
               placeholder="Например: Летний пейзаж"
               required
               className="h-12 rounded-xl text-base"
+            />
+          </div>
+
+          {/* Description */}
+          <div className="space-y-1.5">
+            <Label className="text-sm font-medium">Описание</Label>
+            <Textarea
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder="Расскажите о работе: техника, материалы, вдохновение..."
+              className="rounded-xl resize-none text-base"
+              rows={4}
             />
           </div>
 

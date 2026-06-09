@@ -7,6 +7,7 @@ export const itemsTable = pgTable("items", {
   categoryId: integer("category_id").notNull(),
   name: text("name").notNull(),
   price: numeric("price", { precision: 12, scale: 2 }).notNull().default("0"),
+  description: text("description"),
   gallery: text("gallery"),
   imageUrl: text("image_url"),
   status: text("status").notNull().default("for_sale"),

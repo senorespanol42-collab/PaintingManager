@@ -83,6 +83,8 @@ export interface Item {
   name: string;
   price: number;
   /** @nullable */
+  description?: string | null;
+  /** @nullable */
   gallery?: string | null;
   /** @nullable */
   imageUrl?: string | null;
@@ -109,6 +111,7 @@ export interface ItemInput {
   name: string;
   /** @minimum 0 */
   price: number;
+  description?: string;
   gallery?: string;
   status: ItemInputStatus;
 }
@@ -128,6 +131,7 @@ export interface ItemUpdate {
   name?: string;
   /** @minimum 0 */
   price?: number;
+  description?: string;
   gallery?: string;
   status?: ItemUpdateStatus;
 }
@@ -173,7 +177,6 @@ export interface Publication {
 export interface PublishInput {
   /** @minItems 1 */
   platforms: string[];
-  description?: string;
 }
 
 export interface SummaryStats {

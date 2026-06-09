@@ -104,6 +104,7 @@ export const ListItemsResponseItem = zod.object({
   "categoryName": zod.string(),
   "name": zod.string(),
   "price": zod.number(),
+  "description": zod.string().nullish(),
   "gallery": zod.string().nullish(),
   "imageUrl": zod.string().nullish(),
   "status": zod.enum(['for_sale', 'sold', 'finished']),
@@ -128,6 +129,7 @@ export const CreateItemBody = zod.object({
   "categoryId": zod.number(),
   "name": zod.string().min(1),
   "price": zod.number().min(createItemBodyPriceMin),
+  "description": zod.string().optional(),
   "gallery": zod.string().optional(),
   "status": zod.enum(['for_sale', 'sold', 'finished'])
 })
@@ -146,6 +148,7 @@ export const GetItemResponse = zod.object({
   "categoryName": zod.string(),
   "name": zod.string(),
   "price": zod.number(),
+  "description": zod.string().nullish(),
   "gallery": zod.string().nullish(),
   "imageUrl": zod.string().nullish(),
   "status": zod.enum(['for_sale', 'sold', 'finished']),
@@ -173,6 +176,7 @@ export const UpdateItemBody = zod.object({
   "categoryId": zod.number().optional(),
   "name": zod.string().min(1).optional(),
   "price": zod.number().min(updateItemBodyPriceMin).optional(),
+  "description": zod.string().optional(),
   "gallery": zod.string().optional(),
   "status": zod.enum(['for_sale', 'sold', 'finished']).optional()
 })
@@ -183,6 +187,7 @@ export const UpdateItemResponse = zod.object({
   "categoryName": zod.string(),
   "name": zod.string(),
   "price": zod.number(),
+  "description": zod.string().nullish(),
   "gallery": zod.string().nullish(),
   "imageUrl": zod.string().nullish(),
   "status": zod.enum(['for_sale', 'sold', 'finished']),
@@ -219,6 +224,7 @@ export const UpdateItemStatusResponse = zod.object({
   "categoryName": zod.string(),
   "name": zod.string(),
   "price": zod.number(),
+  "description": zod.string().nullish(),
   "gallery": zod.string().nullish(),
   "imageUrl": zod.string().nullish(),
   "status": zod.enum(['for_sale', 'sold', 'finished']),
@@ -264,8 +270,7 @@ export const PublishItemParams = zod.object({
 
 
 export const PublishItemBody = zod.object({
-  "platforms": zod.array(zod.string()).min(1),
-  "description": zod.string().optional()
+  "platforms": zod.array(zod.string()).min(1)
 })
 
 

@@ -551,6 +551,8 @@ components:
           type: string
         price:
           type: number
+        description:
+          type: ["string", "null"]
         gallery:
           type: ["string", "null"]
         imageUrl:
@@ -583,6 +585,8 @@ components:
         price:
           type: number
           minimum: 0
+        description:
+          type: string
         gallery:
           type: string
         status:
@@ -601,6 +605,8 @@ components:
         price:
           type: number
           minimum: 0
+        description:
+          type: string
         gallery:
           type: string
         status:
@@ -651,8 +657,6 @@ components:
           items:
             type: string
           minItems: 1
-        description:
-          type: string
       required: [platforms]
 
     SummaryStats:

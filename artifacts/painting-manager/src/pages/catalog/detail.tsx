@@ -19,7 +19,6 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sh
 import { Skeleton } from "@/components/ui/skeleton";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { STATUS_LABELS, STATUS_COLORS, PLATFORM_NAMES, formatPrice } from "@/lib/constants";
 import {
@@ -46,8 +45,6 @@ export default function ItemDetail() {
 
   const [publishOpen, setPublishOpen] = useState(false);
   const [selectedPlatforms, setSelectedPlatforms] = useState<string[]>([]);
-  const [publishDescription, setPublishDescription] = useState("");
-  const [imageFile, setImageFile] = useState<File | null>(null);
 
   const { data: item, isLoading } = useGetItem(itemId, {
     query: { enabled: !!itemId, queryKey: getGetItemQueryKey(itemId) },
@@ -80,7 +77,7 @@ export default function ItemDetail() {
     if (selectedPlatforms.length === 0) return;
     await publishItem.mutateAsync({
       id: itemId,
-      data: { platforms: selectedPlatforms, description: publishDescription },
+      data: { platforms: selectedPlatforms },
     });
     queryClient.invalidateQueries({ queryKey: getListItemPublicationsQueryKey(itemId) });
     queryClient.invalidateQueries({ queryKey: getGetItemQueryKey(itemId) });
@@ -100,7 +97,6 @@ export default function ItemDetail() {
   async function handleImageChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
-    setImageFile(file);
     const formData = new FormData();
     formData.append("image", file);
     const res = await fetch(`/api/items/${itemId}/image`, { method: "POST", body: formData });
@@ -193,6 +189,9 @@ export default function ItemDetail() {
               </p>
             )}
             <p className="text-2xl font-bold text-primary mt-2">{formatPrice(item.price)}</p>
+            {item.description && (
+              <p className="text-sm text-foreground/80 mt-3 leading-relaxed">{item.description}</p>
+            )}
           </div>
 
           {/* Status change */}
@@ -337,16 +336,11 @@ export default function ItemDetail() {
               ))}
             </div>
 
-            <div className="space-y-1.5">
-              <Label className="text-sm">Описание (необязательно)</Label>
-              <Textarea
-                placeholder="Добавьте описание для публикации..."
-                value={publishDescription}
-                onChange={(e) => setPublishDescription(e.target.value)}
-                className="rounded-xl resize-none"
-                rows={3}
-              />
-            </div>
+            {item.description && (
+              <div className="bg-muted/50 rounded-xl px-3 py-2.5 text-xs text-muted-foreground leading-relaxed">
+                <span className="font-medium text-foreground/70">Описание: </span>{item.description}
+              </div>
+            )}
 
             <Button
               className="w-full h-14 rounded-2xl text-base font-semibold"
