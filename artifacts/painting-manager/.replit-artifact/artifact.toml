@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "PaintingManager"
+version = "1.0.0"
+id = "artifacts/painting-manager"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 25986
+
+[services.development]
+run = "pnpm --filter @workspace/painting-manager run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/painting-manager", "run", "build" ]
+publicDir = "artifacts/painting-manager/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "25986"
+BASE_PATH = "/"

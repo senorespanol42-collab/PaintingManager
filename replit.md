@@ -1,10 +1,11 @@
-# [Project name]
+# PaintingManager
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+Telegram Mini-App для управления каталогом творческих работ и публикации на торговых площадках. Полностью на русском языке.
 
 ## Run & Operate
 
-- `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
+- `pnpm --filter @workspace/api-server run dev` — run the API server (port 8080, proxied at /api)
+- `pnpm --filter @workspace/painting-manager run dev` — run the frontend (port 25986, proxied at /)
 - `pnpm run typecheck` — full typecheck across all packages
 - `pnpm run build` — typecheck + build all packages
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
@@ -14,31 +15,48 @@ _Replace the heading above with the project's name, and this line with one sente
 ## Stack
 
 - pnpm workspaces, Node.js 24, TypeScript 5.9
+- Frontend: React + Vite + Tailwind CSS + shadcn/ui + framer-motion
 - API: Express 5
 - DB: PostgreSQL + Drizzle ORM
 - Validation: Zod (`zod/v4`), `drizzle-zod`
 - API codegen: Orval (from OpenAPI spec)
 - Build: esbuild (CJS bundle)
+- Telegram: @twa-dev/sdk
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- `lib/api-spec/openapi.yaml` — API contracts (source of truth)
+- `lib/db/src/schema/` — DB tables: categories.ts, items.ts, publications.ts
+- `artifacts/api-server/src/routes/` — categories, items, platforms, stats
+- `artifacts/api-server/uploads/` — uploaded item images (served at /api/uploads/)
+- `artifacts/painting-manager/src/pages/` — dashboard, catalog/, categories/
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- Image upload is handled outside codegen (multer + /api/items/:id/image) because multipart/form-data schema generation causes File/Blob type errors in Zod's Node context
+- Platform definitions are hardcoded in the server (avito, artmajeur, vk, telegram, instagram, facebook) — actual API calls to these platforms are not implemented; the publication record is created in the DB
+- enabledPlatforms stored as JSON string in PostgreSQL (TEXT column) for simplicity
+- All UI text is 100% Russian
 
 ## Product
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+- **Каталог**: Manage items across dynamic categories (paintings, bags, t-shirts, etc.). Each item has name, price, gallery/location, photo, and status.
+- **Категории**: Create/rename/delete categories; configure which platforms each category can publish to.
+- **Статусы**: "На продаже" → "Продано" → "Получено" (money received)
+- **Публикация**: One-tap publish to Авито, ArtMajeur, ВКонтакте, Telegram, Instagram, Facebook
+- **Статистика**: Dashboard with totals, revenue, views across all platforms
 
 ## User preferences
 
-_Populate as you build — explicit user instructions worth remembering across sessions._
+- UI 100% in Russian
+- Material Design 3 aesthetic, blue accent color
+- Large touch targets for Boomer-friendly UX
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
+- Always run `pnpm --filter @workspace/api-spec run codegen` after changing openapi.yaml, then `pnpm run typecheck:libs` before checking artifact packages
+- Image files are stored on disk in `artifacts/api-server/uploads/` — these do not persist between deployments unless object storage is configured
+- The `@twa-dev/sdk` package is required for Telegram WebApp integration
 
 ## Pointers
 

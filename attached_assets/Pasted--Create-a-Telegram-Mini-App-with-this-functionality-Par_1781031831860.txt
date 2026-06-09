@@ -1,0 +1,31 @@
+# Create a Telegram Mini-App with this functionality:
+
+## Part 1: [catalog]
+There must be an interface in which the user may manage items across dynamic categories (e.g. paintings, purses, t-shirts, and any other category the user creates). For each item the user can enter a name, price, what gallery or location it's currently in, upload an image, and set a status. The user can later come to the list of items and update the status: on-sale, sold, finished (if the money was received). The interface must be user-friendly for someone who is not very good at using a phone.
+
+### Categories
+- Categories are user-defined and dynamic — the user can create, rename, and delete categories at any time.
+- Each category has a name and a configured list of platforms it is allowed to publish to.
+- When a new category is created the user selects which platforms are enabled for that category.
+- Examples of categories: Картины (Paintings), Сумки (Purses), Футболки (T-Shirts).
+
+## Part 2: [online-sales]
+There must be a way to put an item on sale:
+1) on a real sales platform: Avito, extra: ArtMajeur
+2) in social media: VK, Telegram, extra: Instagram, Facebook
+*We are targeting the Russian market but would also like to sell abroad.
+
+The point is to make it so that the seller does not have to put their item for sale on each platform, but have one button that will auto-publish everywhere. The platforms shown during publishing are limited to those enabled for the item's category.
+
+There can also be a feature where items that were published this way are saved and then the amount of views/likes on each platform should be tracked and then displayed in the main interface.
+
+For comments left (outside the app) there must be a way to see them in the app and have a button that will throw the user into the source platform to view the comment and/or respond to it there.
+
+There must be sales notifications in the telegram bot if something gets sold on a online marketplace
+
+## Part 3: [UI]
+The UI must be simple and intuitive to navigate for a person who is generally a Boomer and is not very good at navigating interfaces.
+
+Make the application have a modern, sweet and polished UI. The UX must feel smooth, transitiony, roundy, satisfying! Make it a Material UI v3 style, with a custom blue accent color scheme.
+
+*The entire UI must be 100% in the Russian language!!!*
