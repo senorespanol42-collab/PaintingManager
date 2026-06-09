@@ -4,6 +4,7 @@ import categoriesRouter from "./categories";
 import itemsRouter from "./items";
 import platformsRouter from "./platforms";
 import statsRouter from "./stats";
+import settingsRouter from "./settings";
 
 const router: IRouter = Router();
 
@@ -12,5 +13,6 @@ router.use(categoriesRouter);
 router.use(itemsRouter);
 router.use(platformsRouter);
 router.use(statsRouter);
+router.use(settingsRouter);
 
 export default router;

@@ -283,6 +283,73 @@ export const ListPlatformsResponse = zod.array(ListPlatformsResponseItem)
 
 
 /**
+ * @summary List credentials settings for all platforms
+ */
+export const ListPlatformSettingsResponseItem = zod.object({
+  "platformId": zod.string(),
+  "isConfigured": zod.boolean(),
+  "credentials": zod.record(zod.string(), zod.unknown()),
+  "updatedAt": zod.string().nullish()
+})
+export const ListPlatformSettingsResponse = zod.array(ListPlatformSettingsResponseItem)
+
+
+/**
+ * @summary Get credentials for a specific platform
+ */
+export const GetPlatformSettingsParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const GetPlatformSettingsResponse = zod.object({
+  "platformId": zod.string(),
+  "isConfigured": zod.boolean(),
+  "credentials": zod.record(zod.string(), zod.unknown()),
+  "updatedAt": zod.string().nullish()
+})
+
+
+/**
+ * @summary Save credentials for a platform
+ */
+export const SavePlatformSettingsParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const SavePlatformSettingsBody = zod.object({
+  "credentials": zod.record(zod.string(), zod.unknown())
+})
+
+export const SavePlatformSettingsResponse = zod.object({
+  "platformId": zod.string(),
+  "isConfigured": zod.boolean(),
+  "credentials": zod.record(zod.string(), zod.unknown()),
+  "updatedAt": zod.string().nullish()
+})
+
+
+/**
+ * @summary Clear credentials for a platform
+ */
+export const ClearPlatformSettingsParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+
+/**
+ * @summary Test connection / credentials for a platform
+ */
+export const TestPlatformConnectionParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const TestPlatformConnectionResponse = zod.object({
+  "success": zod.boolean(),
+  "message": zod.string()
+})
+
+
+/**
  * @summary Get overall summary statistics
  */
 export const GetSummaryStatsResponse = zod.object({

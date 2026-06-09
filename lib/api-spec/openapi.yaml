@@ -19,6 +19,8 @@ tags:
     description: Publication management
   - name: stats
     description: Statistics and analytics
+  - name: settings
+    description: Platform credentials settings
 
 paths:
   /healthz:
@@ -308,6 +310,95 @@ paths:
                 items:
                   $ref: "#/components/schemas/Platform"
 
+  /settings/platforms:
+    get:
+      operationId: listPlatformSettings
+      tags: [settings]
+      summary: List credentials settings for all platforms
+      responses:
+        "200":
+          description: Platform settings list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PlatformSettings"
+
+  /settings/platforms/{id}:
+    get:
+      operationId: getPlatformSettings
+      tags: [settings]
+      summary: Get credentials for a specific platform
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Platform settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlatformSettings"
+    put:
+      operationId: savePlatformSettings
+      tags: [settings]
+      summary: Save credentials for a platform
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PlatformSettingsInput"
+      responses:
+        "200":
+          description: Saved platform settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlatformSettings"
+    delete:
+      operationId: clearPlatformSettings
+      tags: [settings]
+      summary: Clear credentials for a platform
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Cleared
+
+  /settings/platforms/{id}/test:
+    post:
+      operationId: testPlatformConnection
+      tags: [settings]
+      summary: Test connection / credentials for a platform
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Test result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlatformTestResult"
+
   /stats/summary:
     get:
       operationId: getSummaryStats
@@ -375,6 +466,37 @@ components:
         iconUrl:
           type: ["string", "null"]
       required: [id, name, nameRu, type]
+
+    PlatformSettings:
+      type: object
+      properties:
+        platformId:
+          type: string
+        isConfigured:
+          type: boolean
+        credentials:
+          type: object
+          additionalProperties: {}
+        updatedAt:
+          type: ["string", "null"]
+      required: [platformId, isConfigured, credentials]
+
+    PlatformSettingsInput:
+      type: object
+      properties:
+        credentials:
+          type: object
+          additionalProperties: {}
+      required: [credentials]
+
+    PlatformTestResult:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+      required: [success, message]
 
     Category:
       type: object

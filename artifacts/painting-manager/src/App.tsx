@@ -11,6 +11,7 @@ import ItemDetail from "@/pages/catalog/detail";
 import ItemForm from "@/pages/catalog/form";
 import Categories from "@/pages/categories/index";
 import CategoryForm from "@/pages/categories/form";
+import SettingsPage from "@/pages/settings/index";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -29,6 +30,7 @@ function Router() {
       <Route path="/categories" component={Categories} />
       <Route path="/categories/new" component={CategoryForm} />
       <Route path="/categories/:id/edit" component={CategoryForm} />
+      <Route path="/settings" component={SettingsPage} />
       <Route component={NotFound} />
     </Switch>
   );

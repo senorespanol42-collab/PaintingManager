@@ -16,11 +16,11 @@ export default function Catalog() {
 
   const { data: categories } = useListCategories();
   
-  const queryParams: any = {};
+  const queryParams: Record<string, unknown> = {};
   if (statusFilter !== "all") queryParams.status = statusFilter;
   if (categoryFilter !== "all") queryParams.categoryId = parseInt(categoryFilter);
-  
-  const { data: items, isLoading } = useListItems({ query: { params: queryParams } });
+
+  const { data: items, isLoading } = useListItems(queryParams as Parameters<typeof useListItems>[0]);
 
   return (
     <Layout>

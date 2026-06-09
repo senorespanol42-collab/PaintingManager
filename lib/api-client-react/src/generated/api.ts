@@ -31,6 +31,9 @@ import type {
   ItemUpdate,
   ListItemsParams,
   Platform,
+  PlatformSettings,
+  PlatformSettingsInput,
+  PlatformTestResult,
   Publication,
   PublishInput,
   StatusStat,
@@ -1164,6 +1167,372 @@ export function useListPlatforms<TData = Awaited<ReturnType<typeof listPlatforms
 
 
 
+
+export const getListPlatformSettingsUrl = () => {
+
+
+
+
+  return `/api/settings/platforms`
+}
+
+/**
+ * @summary List credentials settings for all platforms
+ */
+export const listPlatformSettings = async ( options?: RequestInit): Promise<PlatformSettings[]> => {
+
+  return customFetch<PlatformSettings[]>(getListPlatformSettingsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListPlatformSettingsQueryKey = () => {
+    return [
+    `/api/settings/platforms`
+    ] as const;
+    }
+
+
+export const getListPlatformSettingsQueryOptions = <TData = Awaited<ReturnType<typeof listPlatformSettings>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listPlatformSettings>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListPlatformSettingsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listPlatformSettings>>> = ({ signal }) => listPlatformSettings({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listPlatformSettings>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListPlatformSettingsQueryResult = NonNullable<Awaited<ReturnType<typeof listPlatformSettings>>>
+export type ListPlatformSettingsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List credentials settings for all platforms
+ */
+
+export function useListPlatformSettings<TData = Awaited<ReturnType<typeof listPlatformSettings>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listPlatformSettings>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListPlatformSettingsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getGetPlatformSettingsUrl = (id: string,) => {
+
+
+
+
+  return `/api/settings/platforms/${id}`
+}
+
+/**
+ * @summary Get credentials for a specific platform
+ */
+export const getPlatformSettings = async (id: string, options?: RequestInit): Promise<PlatformSettings> => {
+
+  return customFetch<PlatformSettings>(getGetPlatformSettingsUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetPlatformSettingsQueryKey = (id: string,) => {
+    return [
+    `/api/settings/platforms/${id}`
+    ] as const;
+    }
+
+
+export const getGetPlatformSettingsQueryOptions = <TData = Awaited<ReturnType<typeof getPlatformSettings>>, TError = ErrorType<unknown>>(id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPlatformSettings>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetPlatformSettingsQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPlatformSettings>>> = ({ signal }) => getPlatformSettings(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: !!(id), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPlatformSettings>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetPlatformSettingsQueryResult = NonNullable<Awaited<ReturnType<typeof getPlatformSettings>>>
+export type GetPlatformSettingsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get credentials for a specific platform
+ */
+
+export function useGetPlatformSettings<TData = Awaited<ReturnType<typeof getPlatformSettings>>, TError = ErrorType<unknown>>(
+ id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPlatformSettings>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetPlatformSettingsQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getSavePlatformSettingsUrl = (id: string,) => {
+
+
+
+
+  return `/api/settings/platforms/${id}`
+}
+
+/**
+ * @summary Save credentials for a platform
+ */
+export const savePlatformSettings = async (id: string,
+    platformSettingsInput: PlatformSettingsInput, options?: RequestInit): Promise<PlatformSettings> => {
+
+  return customFetch<PlatformSettings>(getSavePlatformSettingsUrl(id),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      platformSettingsInput,)
+  }
+);}
+
+
+
+
+export const getSavePlatformSettingsMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof savePlatformSettings>>, TError,{id: string;data: BodyType<PlatformSettingsInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof savePlatformSettings>>, TError,{id: string;data: BodyType<PlatformSettingsInput>}, TContext> => {
+
+const mutationKey = ['savePlatformSettings'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof savePlatformSettings>>, {id: string;data: BodyType<PlatformSettingsInput>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  savePlatformSettings(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SavePlatformSettingsMutationResult = NonNullable<Awaited<ReturnType<typeof savePlatformSettings>>>
+    export type SavePlatformSettingsMutationBody = BodyType<PlatformSettingsInput>
+    export type SavePlatformSettingsMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Save credentials for a platform
+ */
+export const useSavePlatformSettings = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof savePlatformSettings>>, TError,{id: string;data: BodyType<PlatformSettingsInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof savePlatformSettings>>,
+        TError,
+        {id: string;data: BodyType<PlatformSettingsInput>},
+        TContext
+      > => {
+      return useMutation(getSavePlatformSettingsMutationOptions(options));
+    }
+
+export const getClearPlatformSettingsUrl = (id: string,) => {
+
+
+
+
+  return `/api/settings/platforms/${id}`
+}
+
+/**
+ * @summary Clear credentials for a platform
+ */
+export const clearPlatformSettings = async (id: string, options?: RequestInit): Promise<void> => {
+
+  return customFetch<void>(getClearPlatformSettingsUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+export const getClearPlatformSettingsMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof clearPlatformSettings>>, TError,{id: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof clearPlatformSettings>>, TError,{id: string}, TContext> => {
+
+const mutationKey = ['clearPlatformSettings'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof clearPlatformSettings>>, {id: string}> = (props) => {
+          const {id} = props ?? {};
+
+          return  clearPlatformSettings(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ClearPlatformSettingsMutationResult = NonNullable<Awaited<ReturnType<typeof clearPlatformSettings>>>
+
+    export type ClearPlatformSettingsMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Clear credentials for a platform
+ */
+export const useClearPlatformSettings = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof clearPlatformSettings>>, TError,{id: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof clearPlatformSettings>>,
+        TError,
+        {id: string},
+        TContext
+      > => {
+      return useMutation(getClearPlatformSettingsMutationOptions(options));
+    }
+
+export const getTestPlatformConnectionUrl = (id: string,) => {
+
+
+
+
+  return `/api/settings/platforms/${id}/test`
+}
+
+/**
+ * @summary Test connection / credentials for a platform
+ */
+export const testPlatformConnection = async (id: string, options?: RequestInit): Promise<PlatformTestResult> => {
+
+  return customFetch<PlatformTestResult>(getTestPlatformConnectionUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+export const getTestPlatformConnectionMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof testPlatformConnection>>, TError,{id: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof testPlatformConnection>>, TError,{id: string}, TContext> => {
+
+const mutationKey = ['testPlatformConnection'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof testPlatformConnection>>, {id: string}> = (props) => {
+          const {id} = props ?? {};
+
+          return  testPlatformConnection(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type TestPlatformConnectionMutationResult = NonNullable<Awaited<ReturnType<typeof testPlatformConnection>>>
+
+    export type TestPlatformConnectionMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Test connection / credentials for a platform
+ */
+export const useTestPlatformConnection = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof testPlatformConnection>>, TError,{id: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof testPlatformConnection>>,
+        TError,
+        {id: string},
+        TContext
+      > => {
+      return useMutation(getTestPlatformConnectionMutationOptions(options));
+    }
 
 export const getGetSummaryStatsUrl = () => {
 

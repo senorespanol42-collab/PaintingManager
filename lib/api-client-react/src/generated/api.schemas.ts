@@ -26,6 +26,27 @@ export interface Platform {
   iconUrl?: string | null;
 }
 
+export type PlatformSettingsCredentials = {[key: string]: unknown};
+
+export interface PlatformSettings {
+  platformId: string;
+  isConfigured: boolean;
+  credentials: PlatformSettingsCredentials;
+  /** @nullable */
+  updatedAt?: string | null;
+}
+
+export type PlatformSettingsInputCredentials = {[key: string]: unknown};
+
+export interface PlatformSettingsInput {
+  credentials: PlatformSettingsInputCredentials;
+}
+
+export interface PlatformTestResult {
+  success: boolean;
+  message: string;
+}
+
 export interface Category {
   id: number;
   name: string;
