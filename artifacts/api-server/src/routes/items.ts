@@ -15,12 +15,12 @@ import {
   ListItemsQueryParams,
 } from "@workspace/api-zod";
 import { PLATFORMS } from "./platforms";
-import { publishToTelegram } from "../lib/publishers/telegram";
-import { publishToVk } from "../lib/publishers/vk";
+import { publishToTelegram, updateDescriptionOnTelegram } from "../lib/publishers/telegram";
+import { publishToVk, updateDescriptionOnVk } from "../lib/publishers/vk";
 import { publishToInstagram } from "../lib/publishers/instagram";
-import { publishToFacebook } from "../lib/publishers/facebook";
-import { publishToAvito } from "../lib/publishers/avito";
-import { publishToArtmajeur } from "../lib/publishers/artmajeur";
+import { publishToFacebook, updateDescriptionOnFacebook } from "../lib/publishers/facebook";
+import { publishToAvito, updateDescriptionOnAvito } from "../lib/publishers/avito";
+import { publishToArtmajeur, updateDescriptionOnArtmajeur } from "../lib/publishers/artmajeur";
 
 const router = Router();
 
@@ -51,6 +51,94 @@ function getPublicBaseUrl(): string {
     if (primary) return `https://${primary}`;
   }
   return `http://localhost:${process.env.PORT ?? 8080}`;
+}
+
+function formatPublication(p: typeof publicationsTable.$inferSelect) {
+  return {
+    id: p.id,
+    itemId: p.itemId,
+    platform: p.platform,
+    platformName: p.platformName,
+    status: p.status,
+    externalUrl: p.externalUrl ?? null,
+    externalId: p.externalId ?? null,
+    views: p.views,
+    likes: p.likes,
+    commentsCount: p.commentsCount,
+    publishedAt: p.publishedAt.toISOString(),
+    lastSyncedAt: p.lastSyncedAt?.toISOString() ?? null,
+  };
+}
+
+async function syncDescriptionToPlatforms(
+  itemId: number,
+  item: { name: string; price: number; description?: string },
+  settingsMap: Map<string, Record<string, string>>
+): Promise<Array<{ platform: string; platformName: string; success: boolean; error?: string | null }>> {
+  const pubs = await db.select().from(publicationsTable)
+    .where(and(eq(publicationsTable.itemId, itemId), eq(publicationsTable.status, "published")));
+
+  const syncResults: Array<{ platform: string; platformName: string; success: boolean; error?: string | null }> = [];
+
+  for (const pub of pubs) {
+    if (!pub.externalId) continue;
+    const creds = settingsMap.get(pub.platform) ?? {};
+    let result: { success: boolean; error?: string };
+
+    try {
+      switch (pub.platform) {
+        case "telegram":
+          result = await updateDescriptionOnTelegram(
+            { botToken: creds.botToken ?? "", chatId: creds.chatId ?? "" },
+            pub.externalId, item
+          );
+          break;
+        case "vk":
+          result = await updateDescriptionOnVk(
+            { accessToken: creds.accessToken ?? "", ownerId: creds.ownerId ?? "" },
+            pub.externalId, item
+          );
+          break;
+        case "facebook":
+          result = await updateDescriptionOnFacebook(
+            { pageAccessToken: creds.pageAccessToken ?? "", pageId: creds.pageId ?? "" },
+            pub.externalId, item
+          );
+          break;
+        case "avito":
+          result = await updateDescriptionOnAvito(
+            { clientId: creds.clientId ?? "", clientSecret: creds.clientSecret ?? "" },
+            pub.externalId, item
+          );
+          break;
+        case "artmajeur":
+          result = await updateDescriptionOnArtmajeur(
+            { apiKey: creds.apiKey ?? "", pseudonym: creds.pseudonym ?? "" },
+            pub.externalId, item
+          );
+          break;
+        default:
+          continue;
+      }
+    } catch (err) {
+      result = { success: false, error: (err as Error).message };
+    }
+
+    if (result.success) {
+      await db.update(publicationsTable)
+        .set({ lastSyncedAt: new Date() })
+        .where(eq(publicationsTable.id, pub.id));
+    }
+
+    syncResults.push({
+      platform: pub.platform,
+      platformName: pub.platformName,
+      success: result.success,
+      error: result.error ?? null,
+    });
+  }
+
+  return syncResults;
 }
 
 async function formatItem(item: typeof itemsTable.$inferSelect) {
@@ -117,6 +205,8 @@ router.post("/items", async (req, res) => {
 router.patch("/items/:id", async (req, res) => {
   const { id } = UpdateItemParams.parse({ id: Number(req.params.id) });
   const body = UpdateItemBody.parse(req.body);
+  const descriptionChanged = body.description !== undefined;
+
   const [item] = await db.update(itemsTable).set({
     ...(body.categoryId !== undefined ? { categoryId: body.categoryId } : {}),
     ...(body.name !== undefined ? { name: body.name } : {}),
@@ -126,6 +216,17 @@ router.patch("/items/:id", async (req, res) => {
     ...(body.status !== undefined ? { status: body.status } : {}),
   }).where(eq(itemsTable.id, id)).returning();
   if (!item) { res.status(404).json({ error: "Item not found" }); return; }
+
+  if (descriptionChanged) {
+    const allSettings = await db.select().from(platformSettingsTable);
+    const settingsMap = new Map(allSettings.map((s) => [s.platform, JSON.parse(s.credentials) as Record<string, string>]));
+    await syncDescriptionToPlatforms(id, {
+      name: item.name,
+      price: parseFloat(item.price),
+      description: item.description ?? undefined,
+    }, settingsMap);
+  }
+
   res.json(await formatItem(item));
 });
 
@@ -178,11 +279,11 @@ router.post("/items/:id/publications", async (req, res) => {
     publicBaseUrl,
   };
 
-  const results: Array<{ platform: string; status: "published" | "failed"; externalUrl?: string; error?: string }> = [];
+  const results: Array<{ platform: string; status: "published" | "failed"; externalUrl?: string; externalId?: string; error?: string }> = [];
 
   for (const platform of newPlatforms) {
     const creds = settingsMap.get(platform) ?? {};
-    let result: { success: boolean; externalUrl?: string; error?: string };
+    let result: { success: boolean; externalUrl?: string; externalId?: string; error?: string };
 
     try {
       switch (platform) {
@@ -233,6 +334,7 @@ router.post("/items/:id/publications", async (req, res) => {
       platform,
       status: result.success ? "published" : "failed",
       externalUrl: result.externalUrl,
+      externalId: result.externalId,
       error: result.error,
     });
   }
@@ -245,45 +347,37 @@ router.post("/items/:id/publications", async (req, res) => {
         platformName: platformName(r.platform),
         status: r.status,
         externalUrl: r.externalUrl ?? null,
+        externalId: r.externalId ?? null,
       }))
     );
   }
 
   const allPubs = await db.select().from(publicationsTable).where(eq(publicationsTable.itemId, id));
-  const response = allPubs.map((p) => ({
-    id: p.id,
-    itemId: p.itemId,
-    platform: p.platform,
-    platformName: p.platformName,
-    status: p.status,
-    externalUrl: p.externalUrl ?? null,
-    views: p.views,
-    likes: p.likes,
-    commentsCount: p.commentsCount,
-    publishedAt: p.publishedAt.toISOString(),
-    lastSyncedAt: p.lastSyncedAt?.toISOString() ?? null,
-  }));
+  const response = allPubs.map(formatPublication);
   res.status(201).json(response);
 });
 
 router.get("/items/:id/publications", async (req, res) => {
   const id = Number(req.params.id);
   const pubs = await db.select().from(publicationsTable).where(eq(publicationsTable.itemId, id));
-  res.json(
-    pubs.map((p) => ({
-      id: p.id,
-      itemId: p.itemId,
-      platform: p.platform,
-      platformName: p.platformName,
-      status: p.status,
-      externalUrl: p.externalUrl ?? null,
-      views: p.views,
-      likes: p.likes,
-      commentsCount: p.commentsCount,
-      publishedAt: p.publishedAt.toISOString(),
-      lastSyncedAt: p.lastSyncedAt?.toISOString() ?? null,
-    }))
-  );
+  res.json(pubs.map(formatPublication));
+});
+
+router.post("/items/:id/sync", async (req, res) => {
+  const id = Number(req.params.id);
+  const [item] = await db.select().from(itemsTable).where(eq(itemsTable.id, id));
+  if (!item) { res.status(404).json({ error: "Item not found" }); return; }
+
+  const allSettings = await db.select().from(platformSettingsTable);
+  const settingsMap = new Map(allSettings.map((s) => [s.platform, JSON.parse(s.credentials) as Record<string, string>]));
+
+  const results = await syncDescriptionToPlatforms(id, {
+    name: item.name,
+    price: parseFloat(item.price),
+    description: item.description ?? undefined,
+  }, settingsMap);
+
+  res.json(results);
 });
 
 export default router;

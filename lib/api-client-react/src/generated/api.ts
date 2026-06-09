@@ -37,7 +37,8 @@ import type {
   Publication,
   PublishInput,
   StatusStat,
-  SummaryStats
+  SummaryStats,
+  SyncResult
 } from './api.schemas';
 
 import { customFetch } from '../custom-fetch';
@@ -940,6 +941,76 @@ export const useUpdateItemStatus = <TError = ErrorType<unknown>,
         TContext
       > => {
       return useMutation(getUpdateItemStatusMutationOptions(options));
+    }
+
+export const getSyncItemDescriptionUrl = (id: number,) => {
+
+
+
+
+  return `/api/items/${id}/sync`
+}
+
+/**
+ * @summary Sync item description to all published platforms
+ */
+export const syncItemDescription = async (id: number, options?: RequestInit): Promise<SyncResult[]> => {
+
+  return customFetch<SyncResult[]>(getSyncItemDescriptionUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+export const getSyncItemDescriptionMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof syncItemDescription>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof syncItemDescription>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['syncItemDescription'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof syncItemDescription>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  syncItemDescription(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SyncItemDescriptionMutationResult = NonNullable<Awaited<ReturnType<typeof syncItemDescription>>>
+
+    export type SyncItemDescriptionMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Sync item description to all published platforms
+ */
+export const useSyncItemDescription = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof syncItemDescription>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof syncItemDescription>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+      return useMutation(getSyncItemDescriptionMutationOptions(options));
     }
 
 export const getListItemPublicationsUrl = (id: number,) => {

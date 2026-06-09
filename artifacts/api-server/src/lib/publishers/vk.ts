@@ -6,6 +6,7 @@ export interface VkCredentials {
 export interface PublishResult {
   success: boolean;
   externalUrl?: string;
+  externalId?: string;
   error?: string;
 }
 
@@ -80,7 +81,23 @@ export async function publishToVk(
 
   const postId = postResp.response!.post_id;
   const externalUrl = `https://vk.com/wall${ownerId}_${postId}`;
-  return { success: true, externalUrl };
+  return { success: true, externalUrl, externalId: String(postId) };
+}
+
+export async function updateDescriptionOnVk(
+  creds: VkCredentials,
+  externalId: string,
+  item: { name: string; price: number; description?: string }
+): Promise<{ success: boolean; error?: string }> {
+  const message = buildMessage(item);
+  const resp = await vkCall<{ post_id: number }>("wall.edit", {
+    owner_id: creds.ownerId,
+    post_id: externalId,
+    message,
+    access_token: creds.accessToken,
+  });
+  if (resp.error) return { success: false, error: `VK: ${resp.error.error_msg}` };
+  return { success: true };
 }
 
 export async function testVk(creds: VkCredentials): Promise<{ success: boolean; message: string }> {
@@ -95,7 +112,13 @@ export async function testVk(creds: VkCredentials): Promise<{ success: boolean; 
 
 function buildMessage(item: { name: string; price: number; description?: string }): string {
   const price = new Intl.NumberFormat("ru-RU", { style: "currency", currency: "RUB", maximumFractionDigits: 0 }).format(item.price);
-  let text = `${item.name}\n💰 ${price}`;
-  if (item.description) text += `\n\n${item.description}`;
-  return text;
+  const lines: string[] = [];
+  lines.push(item.name);
+  if (item.description) {
+    lines.push("");
+    lines.push(item.description);
+  }
+  lines.push("");
+  lines.push(price);
+  return lines.join("\n");
 }

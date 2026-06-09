@@ -6,6 +6,7 @@ export interface AvitoCredentials {
 export interface PublishResult {
   success: boolean;
   externalUrl?: string;
+  externalId?: string;
   error?: string;
 }
 
@@ -62,7 +63,33 @@ export async function publishToAvito(
 
   const itemId = data.result?.added?.[0]?.id;
   const externalUrl = itemId ? `https://www.avito.ru/items/${itemId}` : undefined;
-  return { success: true, externalUrl };
+  return { success: true, externalUrl, externalId: itemId };
+}
+
+export async function updateDescriptionOnAvito(
+  creds: AvitoCredentials,
+  externalId: string,
+  item: { name: string; price: number; description?: string }
+): Promise<{ success: boolean; error?: string }> {
+  const token = await getToken(creds);
+  if (!token) return { success: false, error: "Не удалось получить токен Авито." };
+
+  const resp = await fetch(`${AVITO_API}/core/v1/accounts/items/${externalId}`, {
+    method: "PUT",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      title: item.name,
+      description: item.description ?? item.name,
+    }),
+  });
+  if (!resp.ok) {
+    const err = await resp.text();
+    return { success: false, error: `Авито: ${resp.status} ${err.slice(0, 200)}` };
+  }
+  return { success: true };
 }
 
 export async function testAvito(creds: AvitoCredentials): Promise<{ success: boolean; message: string }> {

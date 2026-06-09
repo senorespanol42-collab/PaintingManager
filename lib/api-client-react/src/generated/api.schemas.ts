@@ -166,12 +166,22 @@ export interface Publication {
   status: PublicationStatus;
   /** @nullable */
   externalUrl?: string | null;
+  /** @nullable */
+  externalId?: string | null;
   views: number;
   likes: number;
   commentsCount: number;
   publishedAt: string;
   /** @nullable */
   lastSyncedAt?: string | null;
+}
+
+export interface SyncResult {
+  platform: string;
+  platformName: string;
+  success: boolean;
+  /** @nullable */
+  error?: string | null;
 }
 
 export interface PublishInput {

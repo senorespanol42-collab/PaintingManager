@@ -9,6 +9,7 @@ export const publicationsTable = pgTable("publications", {
   platformName: text("platform_name").notNull(),
   status: text("status").notNull().default("published"),
   externalUrl: text("external_url"),
+  externalId: text("external_id"),
   views: integer("views").notNull().default(0),
   likes: integer("likes").notNull().default(0),
   commentsCount: integer("comments_count").notNull().default(0),

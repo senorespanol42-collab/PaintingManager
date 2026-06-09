@@ -15,6 +15,8 @@ export interface Publication {
   status: PublicationStatus;
   /** @nullable */
   externalUrl?: string | null;
+  /** @nullable */
+  externalId?: string | null;
   views: number;
   likes: number;
   commentsCount: number;

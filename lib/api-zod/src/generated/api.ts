@@ -237,6 +237,22 @@ export const UpdateItemStatusResponse = zod.object({
 
 
 /**
+ * @summary Sync item description to all published platforms
+ */
+export const SyncItemDescriptionParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const SyncItemDescriptionResponseItem = zod.object({
+  "platform": zod.string(),
+  "platformName": zod.string(),
+  "success": zod.boolean(),
+  "error": zod.string().nullish()
+})
+export const SyncItemDescriptionResponse = zod.array(SyncItemDescriptionResponseItem)
+
+
+/**
  * @summary List publications for an item
  */
 export const ListItemPublicationsParams = zod.object({
@@ -250,6 +266,7 @@ export const ListItemPublicationsResponseItem = zod.object({
   "platformName": zod.string(),
   "status": zod.enum(['published', 'pending', 'failed']),
   "externalUrl": zod.string().nullish(),
+  "externalId": zod.string().nullish(),
   "views": zod.number(),
   "likes": zod.number(),
   "commentsCount": zod.number(),

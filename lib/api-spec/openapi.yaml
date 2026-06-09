@@ -249,6 +249,27 @@ paths:
               schema:
                 $ref: "#/components/schemas/Item"
 
+  /items/{id}/sync:
+    post:
+      operationId: syncItemDescription
+      tags: [publications]
+      summary: Sync item description to all published platforms
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Sync results per platform
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SyncResult"
+
   /items/{id}/publications:
     get:
       operationId: listItemPublications
@@ -637,6 +658,8 @@ components:
           enum: [published, pending, failed]
         externalUrl:
           type: ["string", "null"]
+        externalId:
+          type: ["string", "null"]
         views:
           type: integer
         likes:
@@ -648,6 +671,19 @@ components:
         lastSyncedAt:
           type: ["string", "null"]
       required: [id, itemId, platform, platformName, status, views, likes, commentsCount, publishedAt]
+
+    SyncResult:
+      type: object
+      properties:
+        platform:
+          type: string
+        platformName:
+          type: string
+        success:
+          type: boolean
+        error:
+          type: ["string", "null"]
+      required: [platform, platformName, success]
 
     PublishInput:
       type: object

@@ -6,6 +6,7 @@ export interface TelegramCredentials {
 export interface PublishResult {
   success: boolean;
   externalUrl?: string;
+  externalId?: string;
   error?: string;
 }
 
@@ -33,7 +34,7 @@ export async function publishToTelegram(
     const externalUrl = channelHandle && msgId
       ? `https://t.me/${channelHandle}/${msgId}`
       : undefined;
-    return { success: true, externalUrl };
+    return { success: true, externalUrl, externalId: msgId ? String(msgId) : undefined };
   }
 
   const resp = await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
@@ -46,7 +47,34 @@ export async function publishToTelegram(
   const msgId = data.result?.message_id;
   const channelHandle = chatId.startsWith("@") ? chatId.slice(1) : null;
   const externalUrl = channelHandle && msgId ? `https://t.me/${channelHandle}/${msgId}` : undefined;
-  return { success: true, externalUrl };
+  return { success: true, externalUrl, externalId: msgId ? String(msgId) : undefined };
+}
+
+export async function updateDescriptionOnTelegram(
+  creds: TelegramCredentials,
+  externalId: string,
+  item: { name: string; price: number; description?: string }
+): Promise<{ success: boolean; error?: string }> {
+  const { botToken, chatId } = creds;
+  const caption = buildCaption(item);
+
+  const tryEditCaption = await fetch(`https://api.telegram.org/bot${botToken}/editMessageCaption`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ chat_id: chatId, message_id: Number(externalId), caption, parse_mode: "HTML" }),
+  });
+  const captionData = await tryEditCaption.json() as { ok: boolean; description?: string };
+  if (captionData.ok) return { success: true };
+
+  const tryEditText = await fetch(`https://api.telegram.org/bot${botToken}/editMessageText`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ chat_id: chatId, message_id: Number(externalId), text: caption, parse_mode: "HTML" }),
+  });
+  const textData = await tryEditText.json() as { ok: boolean; description?: string };
+  if (textData.ok) return { success: true };
+
+  return { success: false, error: textData.description ?? "Telegram update failed" };
 }
 
 export async function testTelegram(creds: TelegramCredentials): Promise<{ success: boolean; message: string }> {

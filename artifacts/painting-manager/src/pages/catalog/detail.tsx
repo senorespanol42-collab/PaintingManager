@@ -8,6 +8,7 @@ import {
   usePublishItem,
   useListPlatforms,
   useDeleteItem,
+  useSyncItemDescription,
   getGetItemQueryKey,
   getListItemPublicationsQueryKey,
   getListItemsQueryKey,
@@ -32,6 +33,7 @@ import {
   MapPin,
   CheckCircle,
   AlertCircle,
+  RefreshCw,
 } from "lucide-react";
 import { Link } from "wouter";
 import { motion } from "framer-motion";
@@ -45,6 +47,7 @@ export default function ItemDetail() {
 
   const [publishOpen, setPublishOpen] = useState(false);
   const [selectedPlatforms, setSelectedPlatforms] = useState<string[]>([]);
+  const [syncing, setSyncing] = useState(false);
 
   const { data: item, isLoading } = useGetItem(itemId, {
     query: { enabled: !!itemId, queryKey: getGetItemQueryKey(itemId) },
@@ -56,6 +59,7 @@ export default function ItemDetail() {
   const updateStatus = useUpdateItemStatus();
   const publishItem = usePublishItem();
   const deleteItem = useDeleteItem();
+  const syncDescription = useSyncItemDescription();
 
   const category = item;
   const enabledPlatforms = platforms?.filter(() => true) ?? [];
@@ -84,6 +88,27 @@ export default function ItemDetail() {
     setPublishOpen(false);
     setSelectedPlatforms([]);
     toast({ title: "Опубликовано!", description: `На ${selectedPlatforms.length} площадках` });
+  }
+
+  async function handleSync() {
+    setSyncing(true);
+    try {
+      const results = await syncDescription.mutateAsync({ id: itemId });
+      queryClient.invalidateQueries({ queryKey: getListItemPublicationsQueryKey(itemId) });
+      const succeeded = results.filter((r) => r.success).length;
+      const failed = results.filter((r) => !r.success).length;
+      if (results.length === 0) {
+        toast({ title: "Нечего синхронизировать", description: "Нет опубликованных площадок с поддержкой обновления" });
+      } else if (failed === 0) {
+        toast({ title: `Синхронизировано на ${succeeded} площадках` });
+      } else {
+        toast({ title: `${succeeded} обновлено, ${failed} с ошибкой`, variant: "destructive" });
+      }
+    } catch {
+      toast({ title: "Ошибка синхронизации", variant: "destructive" });
+    } finally {
+      setSyncing(false);
+    }
   }
 
   async function handleDelete() {
@@ -237,7 +262,21 @@ export default function ItemDetail() {
           {/* Publications */}
           {publications && publications.length > 0 && (
             <div className="space-y-2">
-              <p className="text-sm font-medium text-muted-foreground">Опубликовано на</p>
+              <div className="flex items-center justify-between">
+                <p className="text-sm font-medium text-muted-foreground">Опубликовано на</p>
+                {item.description && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="h-7 px-2 text-xs text-muted-foreground rounded-lg gap-1"
+                    onClick={handleSync}
+                    disabled={syncing}
+                  >
+                    <RefreshCw className={`w-3 h-3 ${syncing ? "animate-spin" : ""}`} />
+                    {syncing ? "Синхронизация..." : "Синхронизировать"}
+                  </Button>
+                )}
+              </div>
               <div className="space-y-2">
                 {publications.map((pub) => (
                   <div key={pub.id} className="flex items-center justify-between bg-muted/50 rounded-xl px-3 py-2.5">
@@ -247,7 +286,14 @@ export default function ItemDetail() {
                       ) : (
                         <AlertCircle className="w-4 h-4 text-orange-500" />
                       )}
-                      <span className="text-sm font-medium">{pub.platformName}</span>
+                      <div>
+                        <span className="text-sm font-medium">{pub.platformName}</span>
+                        {pub.lastSyncedAt && (
+                          <p className="text-[10px] text-muted-foreground leading-none mt-0.5">
+                            Синхр. {new Date(pub.lastSyncedAt).toLocaleDateString("ru-RU")}
+                          </p>
+                        )}
+                      </div>
                     </div>
                     <div className="flex items-center gap-3 text-xs text-muted-foreground">
                       <span className="flex items-center gap-1"><Eye className="w-3 h-3" />{pub.views}</span>

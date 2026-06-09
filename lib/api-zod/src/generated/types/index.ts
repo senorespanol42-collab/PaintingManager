@@ -33,3 +33,4 @@ export * from './publicationStatus';
 export * from './publishInput';
 export * from './statusStat';
 export * from './summaryStats';
+export * from './syncResult';

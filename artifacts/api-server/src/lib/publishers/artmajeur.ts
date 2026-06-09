@@ -6,6 +6,7 @@ export interface ArtmajeurCredentials {
 export interface PublishResult {
   success: boolean;
   externalUrl?: string;
+  externalId?: string;
   error?: string;
 }
 
@@ -48,7 +49,31 @@ export async function publishToArtmajeur(
     ? `https://www.artmajeur.com/${pseudonym}/en/artworks/detail/${artworkId}`
     : `https://www.artmajeur.com/${pseudonym}`;
 
-  return { success: true, externalUrl };
+  return { success: true, externalUrl, externalId: artworkId ? String(artworkId) : undefined };
+}
+
+export async function updateDescriptionOnArtmajeur(
+  creds: ArtmajeurCredentials,
+  externalId: string,
+  item: { name: string; price: number; description?: string }
+): Promise<{ success: boolean; error?: string }> {
+  const resp = await fetch(`${ARTMAJEUR_API}/artworks/${externalId}`, {
+    method: "PUT",
+    headers: {
+      "X-Api-Key": creds.apiKey,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      title: item.name,
+      description: item.description ?? item.name,
+      price: item.price,
+    }),
+  });
+  if (!resp.ok) {
+    const err = await resp.text();
+    return { success: false, error: `ArtMajeur: ${resp.status} ${err.slice(0, 200)}` };
+  }
+  return { success: true };
 }
 
 export async function testArtmajeur(creds: ArtmajeurCredentials): Promise<{ success: boolean; message: string }> {
